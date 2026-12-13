@@ -56,7 +56,7 @@ function App() {
   const [isSpinning, setIsSpinning] = useState(false);
   const mathQuestions = [
     { q: "35 + 89 = ?", options: ["114", "124", "134", "124"], answer: "124" },
-    { q: "79 − 45 = ?", options: ["34", "35", " treinta", "44"], answer: "34" },
+    { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
     { q: "16 + 27 = ?", options: ["42", "43", "44", "45"], answer: "43" },
     { q: "90 − 38 = ?", options: ["52", "53", "58", "62"], answer: "52" },
     { q: "12 + 18 = ?", options: ["28", "29", "30", "31"], answer: "30" }
