@@ -1,33 +1,67 @@
-# TaskLy Telegram Bot
+# TaskLy — Telegram Mini App
 
-Starter bot for the TaskLy microtask and rewards platform.
-
-## Current starter features
-- Telegram user registration
-- Main menu and dashboard
-- Available task listing
-- Wallet summary
-- Referral link display (no referral crediting yet)
-- Help and rules page
+TaskLy is a Telegram Mini App with a Python bot, Cloudflare Pages frontend/API, and Supabase data storage.
 
 ## Stack
-- Python + aiogram
+- React + Vite (web/)
+- Cloudflare Pages Functions (web/functions/api/)
+- Python + aiogram (main.py)
 - Supabase PostgreSQL
 - Render background worker
 
-## Setup
-1. Create a Supabase project.
-2. Open the SQL Editor and run `supabase/schema.sql`.
-3. Copy `.env.example` to `.env` and fill in the credentials.
-4. Install dependencies: `pip install -r requirements.txt`.
-5. Start locally: `python main.py`.
+## Current status
+
+**Implemented**
+- Telegram WebApp initData HMAC verification on the server
+- Required-channel membership check
+- Profile and wallet record initialization
+- Active task listing
+- Admin-only task create, update, delete and list
+- Preview UI for Math Quiz, Lucky Spin, Scratch Card and Cashout
+- Automated frontend build, Pages Function syntax and Python syntax checks
+
+**Preview / not real earning yet**
+- Math Quiz, Spin and Scratch rewards are local demo state; no server-side daily limits or wallet credits
+- Video ads are not connected to an ad network
+- Telegram task proof submission and approval are not implemented
+- Web Surf, Leaderboard, Daily Check-in and referral rewards are not implemented
+- Withdrawals are disabled; no payout or payment gateway is connected
+
+Do not advertise preview amounts as payable cash. Real rewards require server-side validation, an auditable wallet ledger, abuse prevention, and compliant payment arrangements.
 
 ## Environment variables
-- `BOT_TOKEN`: Telegram BotFather token.
-- `SUPABASE_URL`: Supabase project URL.
-- `SUPABASE_SERVICE_ROLE_KEY`: server-only service role key.
 
-Never commit real credentials. Keep the service-role key only in Render's private environment variables.
+### Cloudflare Pages
+- BOT_TOKEN — Secret
+- SUPABASE_URL — Project URL
+- SUPABASE_SERVICE_ROLE_KEY — Secret; server-side only
+- ADMIN_TELEGRAM_IDS — comma-separated Telegram numeric IDs
 
-## Important
-This is an initial development scaffold, not a production payment system. Task verification, referral validation, wallet ledger, withdrawal review, and admin dashboard are not implemented yet. Do not accept deposits or collect withdrawal fees in this starter build. Any real payment operations require appropriate adult supervision and compliant payment-provider arrangements.
+### Render
+- BOT_TOKEN
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY
+
+Never expose the service-role key in browser code or commit real credentials.
+
+## Local development
+
+    cd web
+    npm install
+    npm run dev
+    npm run build
+
+For the bot:
+
+    pip install -r requirements.txt
+    python main.py
+
+## Database
+For a new Supabase project, run supabase/schema.sql.
+For the existing six-table project, use the one-time migration under supabase/migrations/ only if it has not already been applied.
+
+## Automated checks
+GitHub Actions runs:
+- Vite production build
+- Cloudflare Pages Function JavaScript syntax checks
+- Python bot syntax compilation
