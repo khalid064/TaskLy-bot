@@ -220,6 +220,16 @@ function App() {
         <p className="prototype-note">এখানে ভুয়া Reaction/Like-এর কাজ থাকবে না।</p>
       </section>}
 
+      {active === "video" && <section className="content-page earning-page video-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title"><span className="eyebrow">ভিডিও দেখে Reward</span><h1>📺 Watch Ads & Earn</h1><p>অনুমোদিত Rewarded Video সম্পূর্ণ দেখলে Reward পাওয়া যাবে।</p></div>
+        <div className="video-reward-summary"><div><span>প্রতি বিজ্ঞাপনে</span><b>৳০.২৫</b></div><div><span>দৈনিক সর্বোচ্চ</span><b>৳১.২৫</b></div><div><span>দৈনিক বিজ্ঞাপন</span><b>৫টি</b></div></div>
+        <div className="video-progress-head"><b>আজকের বিজ্ঞাপন</b><span>০ / ৫ সম্পন্ন</span></div>
+        <div className="video-progress"><span/></div>
+        <div className="video-ad-list">{[1,2,3,4,5].map((number)=><article className="video-ad-card" key={number}><div className="video-ad-icon"><PlayCircle size={21}/></div><div className="video-ad-info"><b>Rewarded Video #{number}</b><span>সম্পূর্ণ ভিডিও দেখলে ৳০.২৫</span></div><button disabled>শিগগিরই</button></article>)}</div>
+        <div className="video-integration-note"><ShieldCheck size={19}/><div><b>নিরাপদ বিজ্ঞাপন ব্যবস্থা</b><p>অনুমোদিত Rewarded Ad Network সংযুক্ত হলে ভিডিও চালু হবে। বিজ্ঞাপন সম্পূর্ণ দেখার server-side confirmation পাওয়ার পরই Wallet-এ Reward যোগ হবে।</p></div></div>
+      </section>}
+
       {active === "tasks" && <section className="content-page"><p className="eyebrow">কাজের তালিকা</p><h1>উপলভ্য কাজ</h1><p className="page-subtitle">কাজের নিয়ম পড়ে তারপর অংশ নিন।</p>{tasks.length ? tasks.map(task => <article className="task-card" key={task.id}><div><b>{task.title}</b><p>{task.description || "কাজের বিস্তারিত দেওয়া হয়নি।"}</p></div><strong>{money(task.reward)}</strong></article>) : <div className="empty-note"><ClipboardList/><b>এখনো কোনো কাজ নেই</b><span>নতুন কাজ প্রকাশ হলে এখানে দেখা যাবে।</span></div>}</section>}
 
       {active === "refer" && <section className="content-page"><p className="eyebrow">বন্ধুদের সঙ্গে শেয়ার করুন</p><h1>ইনভাইট ও রেফার</h1><div className="feature-placeholder"><Users size={30}/><b>রেফারেল সুবিধা</b><p>রেফারেল লিংক ও যাচাইকৃত রিওয়ার্ড সিস্টেম শিগগিরই যুক্ত হবে।</p></div></section>}
