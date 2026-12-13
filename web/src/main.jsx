@@ -55,7 +55,7 @@ function App() {
   const [spinResult, setSpinResult] = useState("");
   const [isSpinning, setIsSpinning] = useState(false);
   const mathQuestions = [
-    { q: "35 + 89 = ?", options: ["114", "124", "134", "124"], answer: "124" },
+    { q: "35 + 89 = ?", options: ["114", "124", "134", "144"], answer: "124" },
     { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
     { q: "16 + 27 = ?", options: ["42", "43", "44", "45"], answer: "43" },
     { q: "90 − 38 = ?", options: ["52", "53", "58", "62"], answer: "52" },
@@ -196,7 +196,7 @@ function App() {
         <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
         <div className="earning-title centered"><span className="eyebrow">৩টি দৈনিক সুযোগ</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p></div>
         <div className="spin-count">আজকের বাকি স্পিন <b>{spinCount} / ৩</b></div>
-        <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className={`spin-wheel ${isSpinning ? "spinning" : ""}`} style={{ transform: `rotate(${spinRotation}deg)` }}><div className="wheel-center">৳</div></div></div>
+        <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className={`spin-wheel ${isSpinning ? "spinning" : ""}`} style={{ transform: `rotate(${spinRotation}deg)` }}><div className="wheel-labels">{spinRewards.map((reward,i)=><span key={reward} style={{ "--i": i }}>{reward}</span>)}</div><div className="wheel-center">৳</div></div></div>
         <div className="prize-pills">{spinRewards.map((reward,i)=><span key={i}>{reward}</span>)}</div>
         <button className="spin-button" disabled={spinCount === 0 || isSpinning} onClick={() => { const index = Math.floor(Math.random() * spinRewards.length); setIsSpinning(true); setSpinResult(""); setSpinRotation(v => v + 1440 + index * (360 / 7)); setTimeout(() => { setSpinResult(spinRewards[index]); setSpinCount(v => Math.max(0, v - 1)); setIsSpinning(false); }, 1900); }}> {isSpinning ? "চাকা ঘুরছে…" : spinCount === 0 ? "আজকের স্পিন শেষ" : "চাকা ঘোরান ও জিতুন"} </button>
         {spinResult && <div className="spin-result">🎉 ডেমো ফলাফল: <b>{spinResult}</b></div>}
