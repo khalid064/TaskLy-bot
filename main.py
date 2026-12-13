@@ -77,7 +77,7 @@ async def dashboard(callback: CallbackQuery):
     else:
         await callback.message.edit_text(
             f"👤 <b>My Dashboard</b>\n\n"
-            f"নাম: {profile.get('first_name', 'User')}\n"
+            f"নাম: {html.escape(str(profile.get('first_name', 'User')))}\n"
             f"Telegram ID: <code>{user.id}</code>\n"
             "অ্যাকাউন্ট: Active",
             parse_mode="HTML",
