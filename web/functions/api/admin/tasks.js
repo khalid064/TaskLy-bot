@@ -75,14 +75,16 @@ export async function onRequestPost({ request, env }) {
       } else {
         const id = String(body.id || "");
         if (!/^\d+$/.test(id)) return Response.json({ error: "কাজের আইডি সঠিক নয়।" }, { status: 400 });
-        await supabaseRequest(env, `tasks?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(record) });
+        const changed = await supabaseRequest(env, `tasks?id=eq.${encodeURIComponent(id)}&select=id`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(record) });
+        if (!Array.isArray(changed) || changed.length !== 1) return Response.json({ error: "কাজটি পাওয়া যায়নি বা আপডেট হয়নি।" }, { status: 404 });
       }
       return Response.json({ tasks: await listTasks(env) });
     }
     if (action === "delete") {
       const id = String(body.id || "");
       if (!/^\d+$/.test(id)) return Response.json({ error: "কাজের আইডি সঠিক নয়।" }, { status: 400 });
-      await supabaseRequest(env, `tasks?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      const deleted = await supabaseRequest(env, `tasks?id=eq.${encodeURIComponent(id)}&select=id`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+      if (!Array.isArray(deleted) || deleted.length !== 1) return Response.json({ error: "কাজটি পাওয়া যায়নি বা মুছে ফেলা হয়নি।" }, { status: 404 });
       return Response.json({ tasks: await listTasks(env) });
     }
     return Response.json({ error: "অনুরোধটি বোঝা যায়নি।" }, { status: 400 });
