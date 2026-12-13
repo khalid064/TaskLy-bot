@@ -75,13 +75,13 @@ async function supabaseRequest(env, path, options = {}) {
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.BOT_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-      return Response.json({ error: "Server configuration is incomplete." }, { status: 503 });
+      return Response.json({ error: "সার্ভারের সেটআপ সম্পূর্ণ হয়নি।" }, { status: 503 });
     }
 
     const body = await request.json();
     const user = await verifyTelegramInitData(body?.initData, env.BOT_TOKEN);
     if (!user) {
-      return Response.json({ error: "Telegram session is invalid or expired. Reopen TaskLy from Telegram." }, { status: 401 });
+      return Response.json({ error: "Telegram সেশনটি সঠিক নয় বা মেয়াদ শেষ হয়েছে। Telegram থেকে TaskLy আবার খুলুন।" }, { status: 401 });
     }
 
     const telegramId = String(user.id);
@@ -142,6 +142,6 @@ export async function onRequestPost({ request, env }) {
       tasks: tasks || []
     });
   } catch (error) {
-    return Response.json({ error: "TaskLy could not load account data." }, { status: 500 });
+    return Response.json({ error: "TaskLy অ্যাকাউন্টের তথ্য লোড করতে পারেনি।" }, { status: 500 });
   }
 }
