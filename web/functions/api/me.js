@@ -139,7 +139,8 @@ export async function onRequestPost({ request, env }) {
         total_earned: 0,
         total_withdrawn: 0
       },
-      tasks: tasks || []
+      tasks: tasks || [],
+      isAdmin: String(env.ADMIN_TELEGRAM_IDS || "").split(",").map(value => value.trim()).filter(Boolean).includes(telegramId)
     });
   } catch (error) {
     return Response.json({ error: "TaskLy অ্যাকাউন্টের তথ্য লোড করতে পারেনি।" }, { status: 500 });
