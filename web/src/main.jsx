@@ -317,7 +317,7 @@ function App() {
           </div>
           {!scratchResult && <canvas ref={scratchCanvasRef} className="scratch-foil-canvas" aria-label="স্ক্র্যাচ কার্ড; আঙুল বা মাউস দিয়ে ঘষুন" onPointerDown={scratchPointerDown} onPointerMove={scratchPointerMove} onPointerUp={scratchPointerMove} />}
         </div>
-        <button className="scratch-button" disabled={scratchCount===0 || !!scratchResult} onClick={revealScratch}>{scratchCount===0 ? "আজকের ৩টি কার্ড শেষ" : scratchResult ? "এই কার্ডটি স্ক্র্যাচ করা হয়েছে" : "কার্ড প্রকাশ করুন"}</button>
+        <button className="scratch-button" disabled={scratchCount===0} onClick={() => scratchResult ? setScratchResult(null) : revealScratch()}>{scratchCount===0 ? "আজকের ৩টি কার্ড শেষ" : scratchResult ? "পরের কার্ড স্ক্র্যাচ করুন" : "কার্ড প্রকাশ করুন"}</button>
         {scratchResult && <div className="scratch-result"><span>🎉 আপনার পাওয়া ডেমো রিওয়ার্ড</span><b>{scratchResult}</b><small>এই Preview-তে Wallet-এ প্রকৃত টাকা যোগ হয় না।</small></div>}
         {scratchHistory.length>0 && <div className="spin-history"><b>আজকের স্ক্র্যাচ ইতিহাস</b><div>{scratchHistory.map((reward,i)=><span key={i}>কার্ড {scratchHistory.length-i} · {reward}</span>)}</div></div>}
         <div className="video-integration-note"><ShieldCheck size={19}/><div><b>স্বচ্ছ রিওয়ার্ড নিয়ম</b><p>কোনো টাকা জমা বা ফি ছাড়াই ফ্রি ডেমো কার্ড। বাস্তব Reward চালুর আগে পুরস্কারের সম্ভাবনা, দৈনিক সীমা ও অর্থের উৎস স্পষ্টভাবে জানানো হবে।</p></div></div>
