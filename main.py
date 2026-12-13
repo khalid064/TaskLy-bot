@@ -1,4 +1,5 @@
 import asyncio
+import html
 import logging
 import os
 
@@ -33,8 +34,9 @@ def main_menu() -> InlineKeyboardMarkup:
     ])
 
 
-def get_profile(telegram_id: int):
-    return supabase.table("profiles").select("*").eq("telegram_id", telegram_id).maybe_single().execute().data
+async def get_profile(telegram_id: int):
+    result = await asyncio.to_thread(lambda: supabase.table("profiles").select("*").eq("telegram_id", telegram_id).maybe_single().execute())
+    return result.data
 
 
 @dp.message(CommandStart())
@@ -42,19 +44,19 @@ async def start(message: Message):
     user = message.from_user
     payload = (message.text or "").partition(" ")[2].strip()
 
-    supabase.table("profiles").upsert({
+    await asyncio.to_thread(lambda: supabase.table("profiles").upsert({
         "telegram_id": user.id,
         "username": user.username,
         "first_name": user.first_name or "TaskLy User",
-    }, on_conflict="telegram_id").execute()
+    }, on_conflict="telegram_id").execute())
 
-    supabase.table("wallets").upsert({
+    await asyncio.to_thread(lambda: supabase.table("wallets").upsert({
         "telegram_id": user.id,
         "available_balance": 0,
         "pending_balance": 0,
         "total_earned": 0,
         "total_withdrawn": 0,
-    }, on_conflict="telegram_id", ignore_duplicates=True).execute()
+    }, on_conflict="telegram_id", ignore_duplicates=True).execute())
 
     # Referral tracking will be enabled after the referral validation rules and database
     # constraints are reviewed. Never credit rewards from an unverified start parameter.
@@ -69,7 +71,7 @@ async def start(message: Message):
 @dp.callback_query(F.data == "dashboard")
 async def dashboard(callback: CallbackQuery):
     user = callback.from_user
-    profile = get_profile(user.id)
+    profile = await get_profile(user.id)
     if not profile:
         await callback.message.edit_text("প্রথমে /start দিন।", reply_markup=main_menu())
     else:
@@ -86,14 +88,16 @@ async def dashboard(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "tasks")
 async def tasks(callback: CallbackQuery):
-    result = supabase.table("tasks").select("id,title,description,reward").eq("status", "active").limit(10).execute()
+    result = await asyncio.to_thread(lambda: supabase.table("tasks").select("id,title,description,reward").eq("status", "active").limit(10).execute())
     rows = result.data or []
     if not rows:
         text = "📋 <b>Available Tasks</b>\n\nএখনো কোনো কাজ প্রকাশ করা হয়নি। পরে আবার দেখুন।"
     else:
         lines = ["📋 <b>Available Tasks</b>"]
         for task in rows:
-            lines.append(f"\n<b>{task['title']}</b>\n{task.get('description') or ''}\nরিওয়ার্ড: ৳{task.get('reward', 0)}")
+            title = html.escape(str(task.get("title") or "Task"))
+            description = html.escape(str(task.get("description") or ""))
+            lines.append(f"\n<b>{title}</b>\n{description}\nরিওয়ার্ড: ৳{task.get('reward', 0)}")
         text = "\n".join(lines)
     await callback.message.edit_text(text, parse_mode="HTML", reply_markup=main_menu())
     await callback.answer()
@@ -101,7 +105,7 @@ async def tasks(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "wallet")
 async def wallet(callback: CallbackQuery):
-    result = supabase.table("wallets").select("*").eq("telegram_id", callback.from_user.id).maybe_single().execute()
+    result = await asyncio.to_thread(lambda: supabase.table("wallets").select("*").eq("telegram_id", callback.from_user.id).maybe_single().execute())
     data = result.data or {}
     text = (
         "💰 <b>My Wallet</b>\n\n"
