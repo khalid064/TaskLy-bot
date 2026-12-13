@@ -280,7 +280,7 @@ function App() {
           <div className="withdraw-rules"><span>কাজ: ৬টি সম্পন্ন*</span><span>ন্যূনতম অ্যাড: ২টি*</span><span>দৈনিক সীমা: ৩ বার*</span></div>
           <label className="withdraw-field">{withdrawMethod} পার্সোনাল নম্বর<input inputMode="numeric" maxLength="11" placeholder="01XXXXXXXXX" value={withdrawNumber} onChange={e=>setWithdrawNumber(e.target.value)}/></label>
           <label className="withdraw-field">উত্তোলন পরিমাণ <small>(সর্বনিম্ন ৳৫৫ • সর্বোচ্চ ৳১,০০০)</small><input type="number" min="55" max="1000" step="1" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)}/></label>
-          <div className="quick-amounts">{["55","105","205","all"].map(value=><button key={value} onClick={()=>setWithdrawAmount(value==="all"?String(Math.max(0,Number(walletData.available_balance||0)):value)}>{value==="all"?"সব টাকা":money(value)}</button>)}</div>
+          <div className="quick-amounts">{["55","105","205","all"].map(value=><button key={value} onClick={()=>setWithdrawAmount(value==="all"?String(Math.max(0,Number(walletData.available_balance||0))):value)}>{value==="all"?"সব টাকা":money(value)}</button>)}</div>
           <div className="withdraw-preview-alert"><ShieldCheck size={17}/><span>Withdraw এখনো সক্রিয় নয়। শর্তগুলো চূড়ান্ত ও সার্ভারে যাচাই না হওয়া পর্যন্ত কোনো টাকা কাটা বা পেমেন্ট পাঠানো হবে না।</span></div>
           <button className="cashout-button" disabled>ক্যাশআউট করুন <ArrowUpRight size={17}/></button>
           <p className="withdraw-footnote">*এগুলো প্রস্তাবিত শর্ত, কার্যকর নিয়ম নয়।</p>
