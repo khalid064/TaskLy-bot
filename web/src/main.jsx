@@ -60,6 +60,10 @@ function App() {
   const [scratchCount, setScratchCount] = useState(3);
   const [scratchResult, setScratchResult] = useState(null);
   const [scratchHistory, setScratchHistory] = useState([]);
+  const [withdrawStep, setWithdrawStep] = useState("wallet");
+  const [withdrawMethod, setWithdrawMethod] = useState("নগদ");
+  const [withdrawNumber, setWithdrawNumber] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("55");
   const mathQuestions = [
     { q: "35 + 89 = ?", options: ["114", "124", "134", "144"], answer: "124" },
     { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
@@ -260,7 +264,28 @@ function App() {
 
       {active === "refer" && <section className="content-page"><p className="eyebrow">বন্ধুদের সঙ্গে শেয়ার করুন</p><h1>ইনভাইট ও রেফার</h1><div className="feature-placeholder"><Users size={30}/><b>রেফারেল সুবিধা</b><p>রেফারেল লিংক ও যাচাইকৃত রিওয়ার্ড সিস্টেম শিগগিরই যুক্ত হবে।</p></div></section>}
 
-      {active === "wallet" && <section className="content-page"><p className="eyebrow">আপনার পুরস্কার</p><h1>ওয়ালেট</h1><div className="wallet-stat"><span>ব্যবহারযোগ্য ব্যালেন্স</span><b>{money(walletData.available_balance)}</b></div><div className="stat-grid"><div><span>অপেক্ষমাণ</span><b>{money(walletData.pending_balance)}</b></div><div><span>মোট আয়</span><b>{money(walletData.total_earned)}</b></div><div><span>মোট উত্তোলন</span><b>{money(walletData.total_withdrawn)}</b></div></div><p className="wallet-note">উত্তোলন চালুর আগে নিরাপদ পেমেন্ট ব্যবস্থা ও নিয়ম প্রকাশ করা হবে।</p></section>}
+      {active === "wallet" && <section className="content-page withdraw-page">
+        {withdrawStep === "wallet" ? <>
+          <div className="withdraw-heading"><div><p className="eyebrow">আপনার পুরস্কার</p><h1>ওয়ালেট</h1></div><span className="preview-pill">PREVIEW</span></div>
+          <div className="withdraw-balance-card"><div className="withdraw-balance-top"><span>আজকের কাজ ওয়ালেট</span><span className="free-charge"><CheckCircle2 size={12}/> ফ্রি চার্জ*</span></div><small>মূল ব্যালেন্স</small><strong>{money(walletData.available_balance)}</strong><div className="balance-card-foot"><span><Wallet size={14}/> TaskLy Wallet</span><span>সর্বশেষ ব্যালেন্স</span></div></div>
+          <div className="withdraw-stats"><div><span>পেন্ডিং উইথড্র</span><b>{money(walletData.pending_balance)}</b></div><div><span>মোট সফল ক্যাশআউট</span><b>{money(walletData.total_withdrawn)}</b></div></div>
+          <div className="withdraw-notice"><b>পেমেন্ট ও চার্জ সংক্রান্ত তথ্য</b><p>Withdraw চালু হলে অনুমোদিত পেমেন্ট সময় ও প্রযোজ্য চার্জ নিশ্চিত করে এখানে জানানো হবে। কোনো চার্জ গোপনে কাটা হবে না।</p></div>
+          <div className="payment-method-heading"><b>পেমেন্ট মেথড নির্বাচন করুন</b><small>একটি পদ্ধতি বেছে নিন</small></div>
+          <div className="payment-methods">{["বিকাশ","নগদ"].map(method=><button key={method} className={withdrawMethod===method?"selected":""} onClick={()=>{setWithdrawMethod(method);setWithdrawStep("form");}}><span className={method==="বিকাশ"?"payment-logo bkash":"payment-logo nagad"}>{method==="বিকাশ"?"ব":"ন"}</span><b>{method}</b>{withdrawMethod===method&&<CheckCircle2 size={17}/>}</button>)}</div>
+          <p className="withdraw-footnote">*এটি ডিজাইন প্রিভিউ; কোনো Withdraw Request বা পেমেন্ট এখনো চালু নেই।</p>
+        </> : <>
+          <button className="back-link" onClick={()=>setWithdrawStep("wallet")}>← ওয়ালেটে ফিরে যান</button>
+          <div className="withdraw-heading"><div><p className="eyebrow">নিরাপদ ক্যাশআউট</p><h1>ক্যাশআউট করুন</h1></div><span className="preview-pill">PREVIEW</span></div>
+          <div className="withdraw-tabs">{["বিকাশ","নগদ"].map(method=><button key={method} className={withdrawMethod===method?"active":""} onClick={()=>setWithdrawMethod(method)}>{method}</button>)}</div>
+          <div className="withdraw-rules"><span>কাজ: ৬টি সম্পন্ন*</span><span>ন্যূনতম অ্যাড: ২টি*</span><span>দৈনিক সীমা: ৩ বার*</span></div>
+          <label className="withdraw-field">{withdrawMethod} পার্সোনাল নম্বর<input inputMode="numeric" maxLength="11" placeholder="01XXXXXXXXX" value={withdrawNumber} onChange={e=>setWithdrawNumber(e.target.value)}/></label>
+          <label className="withdraw-field">উত্তোলন পরিমাণ <small>(সর্বনিম্ন ৳৫৫ • সর্বোচ্চ ৳১,০০০)</small><input type="number" min="55" max="1000" step="1" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)}/></label>
+          <div className="quick-amounts">{["55","105","205","all"].map(value=><button key={value} onClick={()=>setWithdrawAmount(value==="all"?String(Math.max(0,Number(walletData.available_balance||0)):value)}>{value==="all"?"সব টাকা":money(value)}</button>)}</div>
+          <div className="withdraw-preview-alert"><ShieldCheck size={17}/><span>Withdraw এখনো সক্রিয় নয়। শর্তগুলো চূড়ান্ত ও সার্ভারে যাচাই না হওয়া পর্যন্ত কোনো টাকা কাটা বা পেমেন্ট পাঠানো হবে না।</span></div>
+          <button className="cashout-button" disabled>ক্যাশআউট করুন <ArrowUpRight size={17}/></button>
+          <p className="withdraw-footnote">*এগুলো প্রস্তাবিত শর্ত, কার্যকর নিয়ম নয়।</p>
+        </>}
+      </section>}
 
       {active === "profile" && <section className="content-page"><p className="eyebrow">অ্যাকাউন্ট</p><h1>আপনার প্রোফাইল</h1><div className="profile-card"><div className="profile-avatar">{name.slice(0,1).toUpperCase()}</div><div><b>{name}</b><span>@{account.profile.username || "telegram_user"}</span></div><CheckCircle2/></div><div className="profile-row"><span>টেলিগ্রাম আইডি</span><b>{account.profile.telegram_id}</b></div><div className="profile-row"><span>চ্যানেল সদস্যপদ</span><b className="active-status">৩টি যাচাইকৃত</b></div><div className="notice"><ShieldCheck size={19}/><div><b>অ্যাকাউন্ট সুরক্ষিত</b><p>আপনার Telegram সেশন যাচাই করা হয়েছে।</p></div></div>{account.isAdmin && <button className="admin-open-btn" onClick={openAdmin}><LayoutDashboard size={18}/> অ্যাডমিন প্যানেল <ChevronRight size={17}/></button>}</section>}
 
