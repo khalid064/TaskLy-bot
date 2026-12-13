@@ -57,6 +57,9 @@ function App() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinHistory, setSpinHistory] = useState([]);
   const [spinNotice, setSpinNotice] = useState("");
+  const [scratchCount, setScratchCount] = useState(3);
+  const [scratchResult, setScratchResult] = useState(null);
+  const [scratchHistory, setScratchHistory] = useState([]);
   const mathQuestions = [
     { q: "35 + 89 = ?", options: ["114", "124", "134", "144"], answer: "124" },
     { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
@@ -202,14 +205,14 @@ function App() {
 
       {active === "spin" && <section className="content-page earning-page spin-page">
         <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
-        <div className="earning-title centered"><span className="eyebrow">প্রতিদিন ৩টি Free Spin</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p></div>
+        <div className="earning-title centered"><span className="eyebrow">প্রতিদিন ৩টি Free Spin</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘুরিয়ে আপনার দৈনিক ফ্রি রিওয়ার্ড দেখুন।</p></div>
         <div className="spin-count"><span>আজকের বাকি স্পিন</span><b>{spinCount} / ৩</b></div>
         <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className="spin-wheel" style={{transform:`rotate(${spinRotation}deg)`}}><div className="wheel-labels">{spinRewards.map((reward,i)=><span key={reward} style={{left:`${50+34*Math.sin((i+.5)*2*Math.PI/7)}%`,top:`${50-34*Math.cos((i+.5)*2*Math.PI/7)}%`}}>{reward}</span>)}</div><div className="wheel-center">৳</div></div></div>
         <div className="prize-pills">{spinRewards.map(reward=><span key={reward}>{reward}</span>)}</div>
         <button className="spin-button" disabled={spinCount===0||isSpinning} onClick={()=>{const index=Math.floor(Math.random()*spinRewards.length);const sectorCenter=(index+.5)*360/spinRewards.length;const current=((spinRotation%360)+360)%360;const correction=(360-sectorCenter-current+360)%360;setSpinResult("");setSpinNotice("");setIsSpinning(true);setSpinRotation(v=>v+360*5+correction);window.setTimeout(()=>{setSpinResult(spinRewards[index]);setSpinHistory(v=>[spinRewards[index],...v].slice(0,3));setSpinCount(v=>Math.max(0,v-1));setIsSpinning(false);},4600);}}>{isSpinning?"চাকা ঘুরছে…":spinCount===0?"আজকের ৩টি Spin শেষ":"চাকা ঘোরান ও জিতুন"}</button>
-        {spinResult&&<div className="spin-result"><span>🎉 অভিনন্দন! আপনার Reward</span><b>{spinResult}</b><small>এটি Preview ফলাফল; Wallet-এ প্রকৃত টাকা যোগ হয়নি।</small></div>}
-        {spinHistory.length>0&&<div className="spin-history"><b>আজকের Spin ফলাফল</b><div>{spinHistory.map((reward,i)=><span key={i}>#{spinHistory.length-i} · {reward}</span>)}</div></div>}
-        <p className="prototype-note">প্রতিটি Spin-এ ৭টি Amount-এর মধ্যে একটি Randomly নির্বাচিত হয়। Preview-তে দৈনিক কাউন্টার Reset/Wallet Credit সার্ভার-সাইড নয়।</p>
+        {spinResult&&<div className="spin-result"><span>🎉 অভিনন্দন! আপনার Reward</span><b>{spinResult}</b><small>এটি ডেমো ফলাফল; প্রকৃত Wallet Credit এখনো চালু হয়নি।</small></div>}
+        {spinHistory.length>0&&<div className="spin-history"><b>আজকের স্পিনের ফলাফল</b><div>{spinHistory.map((reward,i)=><span key={i}>#{spinHistory.length-i} · {reward}</span>)}</div></div>}
+        <p className="prototype-note">প্রতিটি স্পিনে দেখানো ৭টি পুরস্কারের একটি দৈবভাবে নির্বাচন করা হয়। এটি ডেমো; দৈনিক সীমা ও Wallet Credit সার্ভার-সাইডে যুক্ত হয়নি।</p>
       </section>}
 
       {active === "telegram" && <section className="content-page earning-page">
@@ -228,6 +231,29 @@ function App() {
         <div className="video-progress"><span/></div>
         <div className="video-ad-list">{[1,2,3,4,5].map((number)=><article className="video-ad-card" key={number}><div className="video-ad-icon"><PlayCircle size={21}/></div><div className="video-ad-info"><b>Rewarded Video #{number}</b><span>সম্পূর্ণ ভিডিও দেখলে ৳০.২৫</span></div><button disabled>শিগগিরই</button></article>)}</div>
         <div className="video-integration-note"><ShieldCheck size={19}/><div><b>নিরাপদ বিজ্ঞাপন ব্যবস্থা</b><p>অনুমোদিত Rewarded Ad Network সংযুক্ত হলে ভিডিও চালু হবে। বিজ্ঞাপন সম্পূর্ণ দেখার server-side confirmation পাওয়ার পরই Wallet-এ Reward যোগ হবে।</p></div></div>
+      </section>}
+
+      {active === "scratch" && <section className="content-page earning-page scratch-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title centered"><span className="eyebrow">প্রতিদিন ৩টি Free Scratch</span><h1>🎫 স্ক্র্যাচ কার্ড</h1><p>কার্ডটি স্ক্র্যাচ করে ৳০.১০ থেকে ৳২.০০-এর মধ্যে একটি দৈবচয়ন করা ডেমো রিওয়ার্ড দেখুন।</p></div>
+        <div className="scratch-counter"><div><span>আজকের বাকি কার্ড</span><b>{scratchCount} / ৩</b></div><small>প্রতিদিন সর্বোচ্চ ৩টি</small></div>
+        <div className={`scratch-ticket ${scratchResult ? "revealed" : ""}`}>
+          <div className="scratch-ticket-inner">
+            <span className="scratch-ticket-kicker">TASKLY BONUS</span>
+            {scratchResult ? <><strong>{scratchResult}</strong><b>অভিনন্দন!</b><small>আপনার ডেমো রিওয়ার্ড</small></> : <><div className="scratch-coin">৳</div><strong>স্ক্র্যাচ করুন</strong><small>ভিতরের রিওয়ার্ড দেখতে নিচের বাটনে চাপ দিন</small></>}
+          </div>
+          {!scratchResult && <div className="scratch-foil"><span>SCRATCH & WIN</span><small>✦ ✦ ✦</small></div>}
+        </div>
+        <button className="scratch-button" disabled={scratchCount===0 || !!scratchResult} onClick={() => {
+          const amount=(Math.floor(Math.random()*20)+1)/10;
+          const reward=`৳${amount.toFixed(2)}`;
+          setScratchResult(reward);
+          setScratchHistory(v=>[reward,...v].slice(0,3));
+          setScratchCount(v=>Math.max(0,v-1));
+        }}>{scratchCount===0 ? "আজকের ৩টি কার্ড শেষ" : scratchResult ? "এই কার্ডটি স্ক্র্যাচ করা হয়েছে" : "✦ স্ক্র্যাচ করে রিওয়ার্ড দেখুন"}</button>
+        {scratchResult && <div className="scratch-result"><span>🎉 আপনার পাওয়া ডেমো রিওয়ার্ড</span><b>{scratchResult}</b><small>এই Preview-তে Wallet-এ প্রকৃত টাকা যোগ হয় না।</small></div>}
+        {scratchHistory.length>0 && <div className="spin-history"><b>আজকের স্ক্র্যাচ ইতিহাস</b><div>{scratchHistory.map((reward,i)=><span key={i}>কার্ড {scratchHistory.length-i} · {reward}</span>)}</div></div>}
+        <div className="video-integration-note"><ShieldCheck size={19}/><div><b>স্বচ্ছ রিওয়ার্ড নিয়ম</b><p>কোনো টাকা জমা বা ফি ছাড়াই ফ্রি ডেমো কার্ড। বাস্তব Reward চালুর আগে পুরস্কারের সম্ভাবনা, দৈনিক সীমা ও অর্থের উৎস স্পষ্টভাবে জানানো হবে।</p></div></div>
       </section>}
 
       {active === "tasks" && <section className="content-page"><p className="eyebrow">কাজের তালিকা</p><h1>উপলভ্য কাজ</h1><p className="page-subtitle">কাজের নিয়ম পড়ে তারপর অংশ নিন।</p>{tasks.length ? tasks.map(task => <article className="task-card" key={task.id}><div><b>{task.title}</b><p>{task.description || "কাজের বিস্তারিত দেওয়া হয়নি।"}</p></div><strong>{money(task.reward)}</strong></article>) : <div className="empty-note"><ClipboardList/><b>এখনো কোনো কাজ নেই</b><span>নতুন কাজ প্রকাশ হলে এখানে দেখা যাবে।</span></div>}</section>}
