@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight, Bell, CheckCircle2, ChevronRight, ClipboardList, Coins,
@@ -60,6 +60,7 @@ function App() {
   const [scratchCount, setScratchCount] = useState(3);
   const [scratchResult, setScratchResult] = useState(null);
   const [scratchHistory, setScratchHistory] = useState([]);
+  const scratchCanvasRef = useRef(null);
   const [withdrawStep, setWithdrawStep] = useState("wallet");
   const [withdrawMethod, setWithdrawMethod] = useState("নগদ");
   const [withdrawNumber, setWithdrawNumber] = useState("");
@@ -73,6 +74,75 @@ function App() {
   ];
   const spinRewards = ["৳0.20", "৳0.10", "৳0.50", "৳0.70", "৳1.00", "৳1.30", "৳2.00"];
   const [selectedMathAnswer, setSelectedMathAnswer] = useState("");
+
+  useEffect(() => {
+    if (active !== "scratch" || scratchResult) return;
+    const canvas = scratchCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * ratio));
+    canvas.height = Math.max(1, Math.round(rect.height * ratio));
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    const gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+    gradient.addColorStop(0, "#e0e7e2");
+    gradient.addColorStop(.5, "#c5d1ca");
+    gradient.addColorStop(1, "#dce5df");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.strokeStyle = "#ffffff55";
+    ctx.lineWidth = 3;
+    for (let x = -rect.height; x < rect.width + rect.height; x += 18) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + rect.height, rect.height); ctx.stroke();
+    }
+    ctx.fillStyle = "#587066";
+    ctx.textAlign = "center";
+    ctx.font = "900 19px sans-serif";
+    ctx.fillText("SCRATCH & WIN", rect.width / 2, rect.height / 2 - 4);
+    ctx.font = "14px sans-serif";
+    ctx.fillText("আঙুল দিয়ে ঘষুন", rect.width / 2, rect.height / 2 + 24);
+  }, [active, scratchResult]);
+
+  const revealScratch = () => {
+    if (scratchResult || scratchCount <= 0) return;
+    const amount = (Math.floor(Math.random() * 20) + 1) / 10;
+    const reward = `৳${amount.toFixed(2)}`;
+    setScratchResult(reward);
+    setScratchHistory(items => [reward, ...items].slice(0, 3));
+    setScratchCount(value => Math.max(0, value - 1));
+  };
+
+  const scratchPointerDown = event => {
+    const canvas = scratchCanvasRef.current;
+    if (!canvas || scratchResult) return;
+    canvas.setPointerCapture?.(event.pointerId);
+    scratchPointerMove(event);
+  };
+
+  const scratchPointerMove = event => {
+    const canvas = scratchCanvasRef.current;
+    if (!canvas || scratchResult || (event.buttons !== 1 && event.pointerType !== "touch" && event.pointerType !== "pen")) return;
+    const rect = canvas.getBoundingClientRect();
+    const ratio = canvas.width / Math.max(1, rect.width);
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc((event.clientX - rect.left) * ratio, (event.clientY - rect.top) * ratio, 25 * ratio, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (Math.random() < 0.12) {
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0, sampled = 0;
+      const stride = Math.max(4, Math.floor(Math.min(canvas.width, canvas.height) / 55)) * 4;
+      for (let i = 3; i < pixels.length; i += stride) {
+        sampled++;
+        if (pixels[i] < 32) cleared++;
+      }
+      if (sampled && cleared / sampled > 0.42) revealScratch();
+    }
+  };
 
   const telegramInitData = () => window.Telegram?.WebApp?.initData || "";
 
@@ -246,15 +316,9 @@ function App() {
             <span className="scratch-ticket-kicker">TASKLY BONUS</span>
             {scratchResult ? <><strong>{scratchResult}</strong><b>অভিনন্দন!</b><small>আপনার ডেমো রিওয়ার্ড</small></> : <><div className="scratch-coin">৳</div><strong>স্ক্র্যাচ করুন</strong><small>ভিতরের রিওয়ার্ড দেখতে নিচের বাটনে চাপ দিন</small></>}
           </div>
-          {!scratchResult && <div className="scratch-foil"><span>SCRATCH & WIN</span><small>✦ ✦ ✦</small></div>}
+          {!scratchResult && <canvas ref={scratchCanvasRef} className="scratch-foil-canvas" aria-label="স্ক্র্যাচ কার্ড; আঙুল বা মাউস দিয়ে ঘষুন" onPointerDown={scratchPointerDown} onPointerMove={scratchPointerMove} onPointerUp={scratchPointerMove} />}
         </div>
-        <button className="scratch-button" disabled={scratchCount===0 || !!scratchResult} onClick={() => {
-          const amount=(Math.floor(Math.random()*20)+1)/10;
-          const reward=`৳${amount.toFixed(2)}`;
-          setScratchResult(reward);
-          setScratchHistory(v=>[reward,...v].slice(0,3));
-          setScratchCount(v=>Math.max(0,v-1));
-        }}>{scratchCount===0 ? "আজকের ৩টি কার্ড শেষ" : scratchResult ? "এই কার্ডটি স্ক্র্যাচ করা হয়েছে" : "✦ স্ক্র্যাচ করে রিওয়ার্ড দেখুন"}</button>
+        <button className="scratch-button" disabled={scratchCount===0 || !!scratchResult} onClick={revealScratch}>{scratchCount===0 ? "আজকের ৩টি কার্ড শেষ" : scratchResult ? "এই কার্ডটি স্ক্র্যাচ করা হয়েছে" : "কার্ড প্রকাশ করুন"}</button>
         {scratchResult && <div className="scratch-result"><span>🎉 আপনার পাওয়া ডেমো রিওয়ার্ড</span><b>{scratchResult}</b><small>এই Preview-তে Wallet-এ প্রকৃত টাকা যোগ হয় না।</small></div>}
         {scratchHistory.length>0 && <div className="spin-history"><b>আজকের স্ক্র্যাচ ইতিহাস</b><div>{scratchHistory.map((reward,i)=><span key={i}>কার্ড {scratchHistory.length-i} · {reward}</span>)}</div></div>}
         <div className="video-integration-note"><ShieldCheck size={19}/><div><b>স্বচ্ছ রিওয়ার্ড নিয়ম</b><p>কোনো টাকা জমা বা ফি ছাড়াই ফ্রি ডেমো কার্ড। বাস্তব Reward চালুর আগে পুরস্কারের সম্ভাবনা, দৈনিক সীমা ও অর্থের উৎস স্পষ্টভাবে জানানো হবে।</p></div></div>
