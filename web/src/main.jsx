@@ -47,6 +47,21 @@ function App() {
   const [adminTasks, setAdminTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [taskForm, setTaskForm] = useState({ title: "", description: "", reward: "0", status: "active" });
+  const [mathIndex, setMathIndex] = useState(0);
+  const [mathDone, setMathDone] = useState(0);
+  const [mathFeedback, setMathFeedback] = useState("");
+  const [spinCount, setSpinCount] = useState(3);
+  const [spinRotation, setSpinRotation] = useState(0);
+  const [spinResult, setSpinResult] = useState("");
+  const [isSpinning, setIsSpinning] = useState(false);
+  const mathQuestions = [
+    { q: "35 + 89 = ?", options: ["114", "124", "134", "124"], answer: "124" },
+    { q: "79 − 45 = ?", options: ["34", "35", " treinta", "44"], answer: "34" },
+    { q: "16 + 27 = ?", options: ["42", "43", "44", "45"], answer: "43" },
+    { q: "90 − 38 = ?", options: ["52", "53", "58", "62"], answer: "52" },
+    { q: "12 + 18 = ?", options: ["28", "29", "30", "31"], answer: "30" }
+  ];
+  const spinRewards = ["৳0.20", "৳0.10", "৳0.50", "৳0.70", "৳1.00", "৳1.30", "৳2.00"];
 
   const telegramInitData = () => window.Telegram?.WebApp?.initData || "";
 
@@ -163,10 +178,38 @@ function App() {
         <section className="welcome"><p className="eyebrow">আপনার আয়ের জায়গা</p><h1>স্বাগতম, {name} <span>✦</span></h1><p>সহজ ও বৈধ কাজ সম্পন্ন করে পুরস্কার অর্জন করুন।</p></section>
         <section className="balance-card"><div className="balance-top"><span>আপনার ব্যালেন্স</span><span className="balance-icon"><Wallet size={18}/></span></div><div className="amount">{money(walletData.available_balance)}</div><div className="balance-foot"><span><span className="dot"/> অ্যাকাউন্ট সচল</span><span>লাইভ ব্যালেন্স</span></div></section>
         <div className="section-heading"><div><p className="eyebrow">আয়ের উপায়</p><h2>আপনার পছন্দের কাজ বেছে নিন</h2></div></div>
-        <div className="category-grid">{categories.map(({id,title,desc,icon:Icon,tag,tone}) => <button className="category-card" key={id} onClick={() => id === "invite" ? setActive("refer") : id === "leaderboard" ? setActive("tasks") : setActive("tasks")}><span className={`category-icon ${tone}`}><Icon size={21}/></span><span className="category-title">{title}{tag && <i className={tag === "HOT" ? "hot-tag" : "new-tag"}>{tag}</i>}</span><small>{desc}</small><ChevronRight className="category-arrow" size={16}/></button>)}</div>
+        <div className="category-grid">{categories.map(({id,title,desc,icon:Icon,tag,tone}) => <button className="category-card" key={id} onClick={() => id === "invite" ? setActive("refer") : id === "leaderboard" ? setActive("tasks") : setActive(id)}><span className={`category-icon ${tone}`}><Icon size={21}/></span><span className="category-title">{title}{tag && <i className={tag === "HOT" ? "hot-tag" : "new-tag"}>{tag}</i>}</span><small>{desc}</small><ChevronRight className="category-arrow" size={16}/></button>)}</div>
         <section className="daily-card"><div className="daily-heading"><div><p className="eyebrow">প্রতিদিনের উপহার</p><h2>৭ দিনের ডেইলি রিওয়ার্ড</h2></div><CalendarCheck size={23}/></div><p className="daily-note">প্রতিদিনের চেক-ইন বোনাসের সুবিধা শিগগিরই চালু হবে।</p><div className="daily-days">{["দিন ১","দিন ২","দিন ৩","দিন ৪","দিন ৫","দিন ৬","দিন ৭"].map((day,i)=><div className="daily-day" key={day}><span>{i < 3 ? "✓" : i === 6 ? "👑" : i + 5}</span><small>{day}</small></div>)}</div></section>
         <section className="notice"><ShieldCheck size={19}/><div><b>স্বচ্ছ ও নিরাপদ পুরস্কার</b><p>প্রতিটি কাজের নিয়ম ও যাচাইয়ের শর্ত আগে দেখুন।</p></div></section>
       </>}
+
+      {active === "math" && <section className="content-page earning-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-profile"><div className="profile-avatar">{name.slice(0,1).toUpperCase()}</div><div><b>{name}</b><span>আপনার ব্যালেন্স</span></div><strong>{money(walletData.available_balance)}</strong></div>
+        <div className="earning-title"><span className="eyebrow">প্রতিদিন ৫টি সহজ প্রশ্ন</span><h1>🧠 ম্যাথ কুইজ চ্যালেঞ্জ</h1><p>সহজ অঙ্কের সঠিক উত্তর দিয়ে পয়েন্ট অর্জন করুন।</p></div>
+        <div className="quiz-stats"><div><small>প্রতি সঠিক উত্তর</small><b>৳0.20</b></div><div><small>আজকের সম্পন্ন</small><b>{mathDone} / ৫</b></div></div>
+        {mathDone < 5 ? <><div className="question-card"><span>প্রশ্ন #{mathDone + 1}</span><strong>{mathQuestions[mathIndex].q}</strong></div><div className="answer-grid">{mathQuestions[mathIndex].options.map((option, i) => <button key={i} onClick={() => { const correct = option === mathQuestions[mathIndex].answer; setMathFeedback(correct ? "সঠিক উত্তর!" : "ভুল উত্তর। পরের প্রশ্নে চলুন।"); setMathDone(v => v + 1); setMathIndex(v => (v + 1) % mathQuestions.length); }} disabled={!!mathFeedback}>{option}</button>)}</div>{mathFeedback && <div className="quiz-feedback">{mathFeedback}<button onClick={() => setMathFeedback("")}>পরের প্রশ্ন</button></div>}</> : <div className="feature-placeholder"><b>আজকের ৫টি প্রশ্ন সম্পন্ন!</b><p>আজকের কুইজ শেষ। আগামীকাল আবার নতুন প্রশ্ন পাবেন।</p><button className="primary-btn" onClick={() => {setMathDone(0);setMathIndex(0);setMathFeedback("");}}>ডেমো আবার দেখুন</button></div>}
+        <p className="prototype-note">প্রিভিউ: কুইজের ডিজাইন ও উত্তর প্রবাহ তৈরি হয়েছে। Wallet reward backend এখনো সংযুক্ত হয়নি।</p>
+      </section>}
+
+      {active === "spin" && <section className="content-page earning-page spin-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title centered"><span className="eyebrow">৩টি দৈনিক সুযোগ</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p></div>
+        <div className="spin-count">আজকের বাকি স্পিন <b>{spinCount} / ৩</b></div>
+        <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className={`spin-wheel ${isSpinning ? "spinning" : ""}`} style={{ transform: `rotate(${spinRotation}deg)` }}><div className="wheel-center">৳</div></div></div>
+        <div className="prize-pills">{spinRewards.map((reward,i)=><span key={i}>{reward}</span>)}</div>
+        <button className="spin-button" disabled={spinCount === 0 || isSpinning} onClick={() => { const index = Math.floor(Math.random() * spinRewards.length); setIsSpinning(true); setSpinResult(""); setSpinRotation(v => v + 1440 + index * (360 / 7)); setTimeout(() => { setSpinResult(spinRewards[index]); setSpinCount(v => Math.max(0, v - 1)); setIsSpinning(false); }, 1900); }}> {isSpinning ? "চাকা ঘুরছে…" : spinCount === 0 ? "আজকের স্পিন শেষ" : "চাকা ঘোরান ও জিতুন"} </button>
+        {spinResult && <div className="spin-result">🎉 ডেমো ফলাফল: <b>{spinResult}</b></div>}
+        <p className="prototype-note">প্রিভিউ: ৭টি সম্ভাব্য Amount থেকে Random ফলাফল দেখানো হচ্ছে। Wallet-এ টাকা যোগ করার Backend এখনো সংযুক্ত হয়নি।</p>
+      </section>}
+
+      {active === "telegram" && <section className="content-page earning-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title"><span className="eyebrow">বৈধ ও স্বচ্ছ কাজ</span><h1>📢 টেলিগ্রাম চ্যানেল ও কমিউনিটি কাজ</h1><p>নিয়ম পড়ে কাজ সম্পন্ন করুন এবং প্রমাণ জমা দিন।</p></div>
+        <div className="telegram-reward-card"><span>প্রতি Approved Task</span><b>৳0.50</b><small>Admin যাচাইয়ের পর Reward প্রযোজ্য</small></div>
+        <div className="feature-placeholder"><Send size={30}/><b>Telegram Task System</b><p>Task list, proof submission এবং Admin approval workflow পরবর্তী ধাপে যুক্ত হবে।</p></div>
+        <p className="prototype-note">এখানে ভুয়া Reaction/Like-এর কাজ থাকবে না।</p>
+      </section>}
 
       {active === "tasks" && <section className="content-page"><p className="eyebrow">কাজের তালিকা</p><h1>উপলভ্য কাজ</h1><p className="page-subtitle">কাজের নিয়ম পড়ে তারপর অংশ নিন।</p>{tasks.length ? tasks.map(task => <article className="task-card" key={task.id}><div><b>{task.title}</b><p>{task.description || "কাজের বিস্তারিত দেওয়া হয়নি।"}</p></div><strong>{money(task.reward)}</strong></article>) : <div className="empty-note"><ClipboardList/><b>এখনো কোনো কাজ নেই</b><span>নতুন কাজ প্রকাশ হলে এখানে দেখা যাবে।</span></div>}</section>}
 
