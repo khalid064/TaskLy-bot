@@ -124,12 +124,11 @@ function App() {
     const canvas = scratchCanvasRef.current;
     if (!canvas || scratchResult || (event.buttons !== 1 && event.pointerType !== "touch" && event.pointerType !== "pen")) return;
     const rect = canvas.getBoundingClientRect();
-    const ratio = canvas.width / Math.max(1, rect.width);
     const ctx = canvas.getContext("2d");
     ctx.save();
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc((event.clientX - rect.left) * ratio, (event.clientY - rect.top) * ratio, 25 * ratio, 0, Math.PI * 2);
+    ctx.arc(event.clientX - rect.left, event.clientY - rect.top, 25, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     if (Math.random() < 0.12) {
