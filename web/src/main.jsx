@@ -189,8 +189,8 @@ function App() {
         <section className="welcome"><p className="eyebrow">আপনার আয়ের জায়গা</p><h1>স্বাগতম, {name} <span>✦</span></h1><p>সহজ ও বৈধ কাজ সম্পন্ন করে পুরস্কার অর্জন করুন।</p></section>
         <section className="balance-card"><div className="balance-top"><span>আপনার ব্যালেন্স</span><span className="balance-icon"><Wallet size={18}/></span></div><div className="amount">{money(walletData.available_balance)}</div><div className="balance-foot"><span><span className="dot"/> অ্যাকাউন্ট সচল</span><span>লাইভ ব্যালেন্স</span></div></section>
         <div className="section-heading"><div><p className="eyebrow">আয়ের উপায়</p><h2>আপনার পছন্দের কাজ বেছে নিন</h2></div></div>
-        <div className="category-grid">{categories.map(({id,title,desc,icon:Icon,tag,tone}) => <button className="category-card" key={id} onClick={() => id === "invite" ? setActive("refer") : id === "leaderboard" ? setActive("tasks") : setActive(id)}><span className={`category-icon ${tone}`}><Icon size={21}/></span><span className="category-title">{title}{tag && <i className={tag === "HOT" ? "hot-tag" : "new-tag"}>{tag}</i>}</span><small>{desc}</small><ChevronRight className="category-arrow" size={16}/></button>)}</div>
-        <section className="daily-card"><div className="daily-heading"><div><p className="eyebrow">প্রতিদিনের উপহার</p><h2>৭ দিনের ডেইলি রিওয়ার্ড</h2></div><CalendarCheck size={23}/></div><p className="daily-note">প্রতিদিনের চেক-ইন বোনাসের সুবিধা শিগগিরই চালু হবে।</p><div className="daily-days">{["দিন ১","দিন ২","দিন ৩","দিন ৪","দিন ৫","দিন ৬","দিন ৭"].map((day,i)=><div className="daily-day" key={day}><span>{i < 3 ? "✓" : i === 6 ? "👑" : i + 5}</span><small>{day}</small></div>)}</div></section>
+        <div className="category-grid">{categories.map(({id,title,desc,icon:Icon,tag,tone}) => <button className="category-card" key={id} onClick={() => setActive(id === "invite" ? "refer" : id)}><span className={`category-icon ${tone}`}><Icon size={21}/></span><span className="category-title">{title}{tag && <i className={tag === "HOT" ? "hot-tag" : "new-tag"}>{tag}</i>}</span><small>{desc}</small><ChevronRight className="category-arrow" size={16}/></button>)}</div>
+        <section className="daily-card"><div className="daily-heading"><div><p className="eyebrow">প্রতিদিনের উপহার</p><h2>৭ দিনের ডেইলি রিওয়ার্ড</h2></div><CalendarCheck size={23}/></div><p className="daily-note">প্রতিদিনের চেক-ইন বোনাসের সুবিধা শিগগিরই চালু হবে।</p><div className="daily-days">{["দিন ১","দিন ২","দিন ৩","দিন ৪","দিন ৫","দিন ৬","দিন ৭"].map((day,i)=><div className="daily-day" key={day}><span>{i + 1}</span><small>{day}</small></div>)}</div></section>
         <section className="notice"><ShieldCheck size={19}/><div><b>স্বচ্ছ ও নিরাপদ পুরস্কার</b><p>প্রতিটি কাজের নিয়ম ও যাচাইয়ের শর্ত আগে দেখুন।</p></div></section>
       </>}
 
@@ -258,6 +258,18 @@ function App() {
         {scratchResult && <div className="scratch-result"><span>🎉 আপনার পাওয়া ডেমো রিওয়ার্ড</span><b>{scratchResult}</b><small>এই Preview-তে Wallet-এ প্রকৃত টাকা যোগ হয় না।</small></div>}
         {scratchHistory.length>0 && <div className="spin-history"><b>আজকের স্ক্র্যাচ ইতিহাস</b><div>{scratchHistory.map((reward,i)=><span key={i}>কার্ড {scratchHistory.length-i} · {reward}</span>)}</div></div>}
         <div className="video-integration-note"><ShieldCheck size={19}/><div><b>স্বচ্ছ রিওয়ার্ড নিয়ম</b><p>কোনো টাকা জমা বা ফি ছাড়াই ফ্রি ডেমো কার্ড। বাস্তব Reward চালুর আগে পুরস্কারের সম্ভাবনা, দৈনিক সীমা ও অর্থের উৎস স্পষ্টভাবে জানানো হবে।</p></div></div>
+      </section>}
+
+      {active === "web" && <section className="content-page earning-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title"><span className="eyebrow">ওয়েবসাইট ভিজিটের কাজ</span><h1>🌐 ওয়েব সার্ফ</h1><p>শুধু অনুমোদিত ও নিরাপদ ওয়েবসাইটের কাজ এখানে দেখানো হবে।</p></div>
+        <div className="feature-placeholder"><Globe size={30}/><b>ওয়েব সার্ফ এখনো চালু হয়নি</b><p>যাচাইকৃত ওয়েবসাইট, কাজের সময়সীমা ও Reward-এর নিয়ম যুক্ত হলে এখানে কাজ দেখা যাবে। আপাতত কোনো লিংকে ক্লিক বা Reward দাবি করার প্রয়োজন নেই।</p></div>
+      </section>}
+
+      {active === "leaderboard" && <section className="content-page earning-page">
+        <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
+        <div className="earning-title"><span className="eyebrow">কমিউনিটি র‍্যাঙ্কিং</span><h1>🏆 লিডারবোর্ড</h1><p>যাচাইকৃত Reward data ছাড়া কোনো র‍্যাঙ্কিং দেখানো হবে না।</p></div>
+        <div className="feature-placeholder"><Trophy size={30}/><b>লিডারবোর্ড প্রস্তুত হচ্ছে</b><p>নির্ভরযোগ্য Wallet ledger ও যাচাইকৃত earning যুক্ত হলে সবার সঠিক র‍্যাঙ্কিং এখানে দেখা যাবে।</p></div>
       </section>}
 
       {active === "tasks" && <section className="content-page"><p className="eyebrow">কাজের তালিকা</p><h1>উপলভ্য কাজ</h1><p className="page-subtitle">কাজের নিয়ম পড়ে তারপর অংশ নিন।</p>{tasks.length ? tasks.map(task => <article className="task-card" key={task.id}><div><b>{task.title}</b><p>{task.description || "কাজের বিস্তারিত দেওয়া হয়নি।"}</p></div><strong>{money(task.reward)}</strong></article>) : <div className="empty-note"><ClipboardList/><b>এখনো কোনো কাজ নেই</b><span>নতুন কাজ প্রকাশ হলে এখানে দেখা যাবে।</span></div>}</section>}
