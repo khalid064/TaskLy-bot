@@ -23,6 +23,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Mini App
         run: npm run build
+      - name: Check Pages Function syntax
+        run: node --check functions/api/me.js && node --check functions/api/admin/tasks.js
 
   bot-syntax:
     runs-on: ubuntu-latest
