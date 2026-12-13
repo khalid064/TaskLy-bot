@@ -49,11 +49,14 @@ function App() {
   const [taskForm, setTaskForm] = useState({ title: "", description: "", reward: "0", status: "active" });
   const [mathIndex, setMathIndex] = useState(0);
   const [mathDone, setMathDone] = useState(0);
-  const [mathFeedback, setMathFeedback] = useState("");
+  const [mathFeedback, setMathFeedback] = useState(null);
+  const [mathCorrect, setMathCorrect] = useState(0);
   const [spinCount, setSpinCount] = useState(3);
   const [spinRotation, setSpinRotation] = useState(0);
   const [spinResult, setSpinResult] = useState("");
   const [isSpinning, setIsSpinning] = useState(false);
+  const [spinHistory, setSpinHistory] = useState([]);
+  const [spinNotice, setSpinNotice] = useState("");
   const mathQuestions = [
     { q: "35 + 89 = ?", options: ["114", "124", "134", "144"], answer: "124" },
     { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
@@ -62,6 +65,7 @@ function App() {
     { q: "12 + 18 = ?", options: ["28", "29", "30", "31"], answer: "30" }
   ];
   const spinRewards = ["৳0.20", "৳0.10", "৳0.50", "৳0.70", "৳1.00", "৳1.30", "৳2.00"];
+  const [selectedMathAnswer, setSelectedMathAnswer] = useState("");
 
   const telegramInitData = () => window.Telegram?.WebApp?.initData || "";
 
@@ -186,21 +190,26 @@ function App() {
       {active === "math" && <section className="content-page earning-page">
         <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
         <div className="earning-profile"><div className="profile-avatar">{name.slice(0,1).toUpperCase()}</div><div><b>{name}</b><span>আপনার ব্যালেন্স</span></div><strong>{money(walletData.available_balance)}</strong></div>
-        <div className="earning-title"><span className="eyebrow">প্রতিদিন ৫টি সহজ প্রশ্ন</span><h1>🧠 ম্যাথ কুইজ চ্যালেঞ্জ</h1><p>সহজ অঙ্কের সঠিক উত্তর দিয়ে পয়েন্ট অর্জন করুন।</p></div>
+        <div className="earning-title"><span className="eyebrow">প্রতিদিন ৫টি সহজ প্রশ্ন</span><h1>🧠 ম্যাথ কুইজ চ্যালেঞ্জ</h1><p>প্রতিটি প্রশ্নে চারটি অপশন থেকে সঠিক উত্তর বেছে নিন।</p></div>
         <div className="quiz-stats"><div><small>প্রতি সঠিক উত্তর</small><b>৳0.20</b></div><div><small>আজকের সম্পন্ন</small><b>{mathDone} / ৫</b></div></div>
-        {mathDone < 5 ? <><div className="question-card"><span>প্রশ্ন #{mathDone + 1}</span><strong>{mathQuestions[mathIndex].q}</strong></div><div className="answer-grid">{mathQuestions[mathIndex].options.map((option, i) => <button key={i} onClick={() => { const correct = option === mathQuestions[mathIndex].answer; setMathFeedback(correct ? "সঠিক উত্তর!" : "ভুল উত্তর। পরের প্রশ্নে চলুন।"); setMathDone(v => v + 1); setMathIndex(v => (v + 1) % mathQuestions.length); }} disabled={!!mathFeedback}>{option}</button>)}</div>{mathFeedback && <div className="quiz-feedback">{mathFeedback}<button onClick={() => setMathFeedback("")}>পরের প্রশ্ন</button></div>}</> : <div className="feature-placeholder"><b>আজকের ৫টি প্রশ্ন সম্পন্ন!</b><p>আজকের কুইজ শেষ। আগামীকাল আবার নতুন প্রশ্ন পাবেন।</p><button className="primary-btn" onClick={() => {setMathDone(0);setMathIndex(0);setMathFeedback("");}}>ডেমো আবার দেখুন</button></div>}
-        <p className="prototype-note">প্রিভিউ: কুইজের ডিজাইন ও উত্তর প্রবাহ তৈরি হয়েছে। Wallet reward backend এখনো সংযুক্ত হয়নি।</p>
+        <div className="quiz-progress"><span style={{width:`${mathDone/5*100}%`}}/></div>
+        {mathDone < 5 ? <><div className="question-card"><span>প্রশ্ন #{mathIndex + 1}</span><strong>{mathQuestions[mathIndex].q}</strong></div>
+          {!mathFeedback ? <div className="answer-grid">{mathQuestions[mathIndex].options.map((option,i)=><button key={option} onClick={()=>{const correct=option===mathQuestions[mathIndex].answer;setSelectedMathAnswer(option);setMathFeedback({correct,answer:mathQuestions[mathIndex].answer});if(correct)setMathCorrect(v=>v+1);}}>{option}</button>)}</div>
+          : <div className={`quiz-feedback-panel ${mathFeedback.correct?"correct":"incorrect"}`}><b>{mathFeedback.correct?"✓ সঠিক উত্তর!":"✕ ভুল উত্তর"}</b><span>{mathFeedback.correct?"আপনি ৳0.20 Reward অর্জন করেছেন (Preview)।":`সঠিক উত্তর: ${mathFeedback.answer}`}</span><button onClick={()=>{setMathDone(v=>v+1);setMathIndex(v=>v+1);setMathFeedback(null);setSelectedMathAnswer("");}}>পরের প্রশ্ন <ChevronRight size={15}/></button></div>}
+        </> : <div className="feature-placeholder quiz-complete"><CheckCircle2 size={34}/><b>আজকের ৫টি প্রশ্ন সম্পন্ন!</b><p>সঠিক উত্তর: {mathCorrect} / ৫ · সম্ভাব্য Reward: {money(mathCorrect*0.2)}</p><span>এটি Preview; প্রকৃত Wallet Credit ও দৈনিক সীমার জন্য Backend প্রয়োজন।</span></div>}
+        <p className="prototype-note">কুইজের উত্তর ও স্কোর এই Preview-তে কাজ করে। Wallet-এ প্রকৃত টাকা যোগ হয় না।</p>
       </section>}
 
       {active === "spin" && <section className="content-page earning-page spin-page">
         <button className="back-link" onClick={() => setActive("home")}>← ফিরে যান</button>
-        <div className="earning-title centered"><span className="eyebrow">৩টি দৈনিক সুযোগ</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p></div>
-        <div className="spin-count">আজকের বাকি স্পিন <b>{spinCount} / ৩</b></div>
-        <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className={`spin-wheel ${isSpinning ? "spinning" : ""}`} style={{ transform: `rotate(${spinRotation}deg)` }}><div className="wheel-labels">{spinRewards.map((reward,i)=><span key={reward} style={{ "--i": i }}>{reward}</span>)}</div><div className="wheel-center">৳</div></div></div>
-        <div className="prize-pills">{spinRewards.map((reward,i)=><span key={i}>{reward}</span>)}</div>
-        <button className="spin-button" disabled={spinCount === 0 || isSpinning} onClick={() => { const index = Math.floor(Math.random() * spinRewards.length); setIsSpinning(true); setSpinResult(""); setSpinRotation(v => v + 1440 + index * (360 / 7)); setTimeout(() => { setSpinResult(spinRewards[index]); setSpinCount(v => Math.max(0, v - 1)); setIsSpinning(false); }, 1900); }}> {isSpinning ? "চাকা ঘুরছে…" : spinCount === 0 ? "আজকের স্পিন শেষ" : "চাকা ঘোরান ও জিতুন"} </button>
-        {spinResult && <div className="spin-result">🎉 ডেমো ফলাফল: <b>{spinResult}</b></div>}
-        <p className="prototype-note">প্রিভিউ: ৭টি সম্ভাব্য Amount থেকে Random ফলাফল দেখানো হচ্ছে। Wallet-এ টাকা যোগ করার Backend এখনো সংযুক্ত হয়নি।</p>
+        <div className="earning-title centered"><span className="eyebrow">প্রতিদিন ৩টি Free Spin</span><h1>🎡 লাকি স্পিন হুইল</h1><p>চাকা ঘোরান আর জিতে নিন ইনস্ট্যান্ট ক্যাশ বোনাস!</p></div>
+        <div className="spin-count"><span>আজকের বাকি স্পিন</span><b>{spinCount} / ৩</b></div>
+        <div className="wheel-wrap"><div className="wheel-pointer">▼</div><div className="spin-wheel" style={{transform:`rotate(${spinRotation}deg)`}}><div className="wheel-labels">{spinRewards.map((reward,i)=><span key={reward} style={{left:`${50+34*Math.sin((i+.5)*2*Math.PI/7)}%`,top:`${50-34*Math.cos((i+.5)*2*Math.PI/7)}%`}}>{reward}</span>)}</div><div className="wheel-center">৳</div></div></div>
+        <div className="prize-pills">{spinRewards.map(reward=><span key={reward}>{reward}</span>)}</div>
+        <button className="spin-button" disabled={spinCount===0||isSpinning} onClick={()=>{const index=Math.floor(Math.random()*spinRewards.length);const sectorCenter=(index+.5)*360/spinRewards.length;const current=((spinRotation%360)+360)%360;const correction=(360-sectorCenter-current+360)%360;setSpinResult("");setSpinNotice("");setIsSpinning(true);setSpinRotation(v=>v+360*5+correction);window.setTimeout(()=>{setSpinResult(spinRewards[index]);setSpinHistory(v=>[spinRewards[index],...v].slice(0,3));setSpinCount(v=>Math.max(0,v-1));setIsSpinning(false);},4600);}}>{isSpinning?"চাকা ঘুরছে…":spinCount===0?"আজকের ৩টি Spin শেষ":"চাকা ঘোরান ও জিতুন"}</button>
+        {spinResult&&<div className="spin-result"><span>🎉 অভিনন্দন! আপনার Reward</span><b>{spinResult}</b><small>এটি Preview ফলাফল; Wallet-এ প্রকৃত টাকা যোগ হয়নি।</small></div>}
+        {spinHistory.length>0&&<div className="spin-history"><b>আজকের Spin ফলাফল</b><div>{spinHistory.map((reward,i)=><span key={i}>#{spinHistory.length-i} · {reward}</span>)}</div></div>}
+        <p className="prototype-note">প্রতিটি Spin-এ ৭টি Amount-এর মধ্যে একটি Randomly নির্বাচিত হয়। Preview-তে দৈনিক কাউন্টার Reset/Wallet Credit সার্ভার-সাইড নয়।</p>
       </section>}
 
       {active === "telegram" && <section className="content-page earning-page">
