@@ -436,7 +436,13 @@ function App() {
         </div>
         <div className="wallet-activity">
           <div className="wallet-section-title"><div><h2>সাম্প্রতিক হিসাব</h2><p>আপনার ব্যালেন্সের সারাংশ</p></div></div>
-          <div className="wallet-empty-activity"><span><ClipboardList size={22}/></span><b>এখনো কোনো লেনদেন নেই</b><small>যাচাইকৃত হিসাব যুক্ত হলে এখানে দেখা যাবে।</small></div>
+          {(account?.redemptions || []).length ? <div className="wallet-redemption-list">
+            {(account.redemptions || []).map(item=><div className="wallet-redemption-row" key={item.id}>
+              <span className="wallet-redemption-icon"><ArrowUpRight size={16}/></span>
+              <span className="wallet-redemption-copy"><b>পয়েন্ট রিডিম রিকোয়েস্ট</b><small>{new Date(item.created_at).toLocaleString("bn-BD")}</small></span>
+              <span className="wallet-redemption-value"><b>−{money(item.amount)}</b><small className={item.status==="approved"?"approved":item.status==="rejected"?"rejected":"pending"}>{item.status==="approved"?"অনুমোদিত":item.status==="rejected"?"বাতিল":"অপেক্ষমাণ"}</small></span>
+            </div>)}
+          </div> : <div className="wallet-empty-activity"><span><ClipboardList size={22}/></span><b>এখনো কোনো রিডিম রিকোয়েস্ট নেই</b><small>আপনার রিকোয়েস্ট এখানে দেখা যাবে।</small></div>}
         </div>
         <div className="wallet-info-note"><ShieldCheck size={18}/><div><b>Wallet তথ্য</b><p>এখানে প্রদর্শিত ব্যালেন্স ও হিসাব অ্যাপের বর্তমান সংরক্ষিত তথ্য থেকে দেখানো হচ্ছে। পেমেন্ট ও ক্যাশআউট সুবিধা এখনো সক্রিয় নয়।</p></div></div>
       </section>}
