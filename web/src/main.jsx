@@ -96,6 +96,9 @@ function App() {
   const [withdrawMethod, setWithdrawMethod] = useState("নগদ");
   const [withdrawNumber, setWithdrawNumber] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("55");
+  const [redeemAmount, setRedeemAmount] = useState("");
+  const [redeemLoading, setRedeemLoading] = useState(false);
+  const [redeemMessage, setRedeemMessage] = useState("");
   const [mathQuestions, setMathQuestions] = useState(createMathQuestions);
   const spinRewards = ["৳0.20", "৳0.10", "৳0.50", "৳0.70", "৳1.00", "৳1.30", "৳2.00"];
   const [selectedMathAnswer, setSelectedMathAnswer] = useState("");
@@ -216,6 +219,32 @@ function App() {
     try { await loadAccount(); }
     catch (err) { setError(err.message || "যাচাই করা যায়নি।"); }
     finally { setCheckingChannels(false); }
+  };
+
+  const submitPointRedemption = async () => {
+    setRedeemMessage("");
+    const amount = Number(redeemAmount);
+    const available = Number(walletData.available_balance || 0);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > available) {
+      setRedeemMessage("সঠিক পয়েন্টের পরিমাণ দিন। আপনার Main Wallet-এর বেশি রিডিম করা যাবে না।");
+      return;
+    }
+    setRedeemLoading(true);
+    try {
+      const response = await fetch("/api/redeem", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData: telegramInitData(), amount })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "রিকোয়েস্ট জমা হয়নি।");
+      setRedeemAmount("");
+      setRedeemMessage("আপনার পয়েন্ট রিডিম রিকোয়েস্ট জমা হয়েছে।");
+      await loadAccount();
+    } catch (err) {
+      setRedeemMessage(err.message || "রিকোয়েস্ট জমা হয়নি।");
+    } finally {
+      setRedeemLoading(false);
+    }
   };
 
   const adminRequest = async (payload) => {
@@ -396,6 +425,15 @@ function App() {
           </button>
         </div>
         <div className="wallet-selected-method"><CheckCircle2 size={16}/><span>{withdrawMethod} নির্বাচিত</span></div>
+        <div className="wallet-redeem-card">
+          <div className="wallet-section-title"><div><h2>পয়েন্ট রিডিম রিকোয়েস্ট</h2><p>Main Wallet থেকে পয়েন্ট কেটে Pending-এ যাবে</p></div></div>
+          <label className="wallet-redeem-label">রিডিম করার পয়েন্ট
+            <input type="number" min="0.01" step="0.01" max={Number(walletData.available_balance || 0)} placeholder="পয়েন্টের পরিমাণ লিখুন" value={redeemAmount} onChange={e=>setRedeemAmount(e.target.value)}/>
+          </label>
+          <div className="wallet-redeem-summary"><span>বর্তমান ব্যালেন্স</span><b>{money(walletData.available_balance)}</b></div>
+          <button type="button" className="wallet-redeem-button" disabled={redeemLoading || !redeemAmount} onClick={submitPointRedemption}>{redeemLoading?"রিকোয়েস্ট পাঠানো হচ্ছে...":"পয়েন্ট রিডিম রিকোয়েস্ট পাঠান"} <ArrowUpRight size={17}/></button>
+          {redeemMessage && <p className="wallet-redeem-message" role="status">{redeemMessage}</p>}
+        </div>
         <div className="wallet-activity">
           <div className="wallet-section-title"><div><h2>সাম্প্রতিক হিসাব</h2><p>আপনার ব্যালেন্সের সারাংশ</p></div></div>
           <div className="wallet-empty-activity"><span><ClipboardList size={22}/></span><b>এখনো কোনো লেনদেন নেই</b><small>যাচাইকৃত হিসাব যুক্ত হলে এখানে দেখা যাবে।</small></div>
