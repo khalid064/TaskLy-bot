@@ -197,3 +197,17 @@ button:disabled{cursor:not-allowed}
 .wallet-redeem-button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:13px;border:0;border-radius:12px;background:linear-gradient(110deg,#28ae60,#168347);color:#fff;font-size:11px;font-weight:900;box-shadow:0 6px 15px #16834425}
 .wallet-redeem-button:disabled{opacity:.55}
 .wallet-redeem-message{margin:10px 2px 0;color:#258348;font-size:10px;line-height:1.6}
+
+.wallet-redemption-list{display:flex;flex-direction:column}
+.wallet-redemption-row{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #edf2ee}
+.wallet-redemption-row:last-child{border-bottom:0}
+.wallet-redemption-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#fff4e8;color:#d48a28;flex:0 0 auto}
+.wallet-redemption-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.wallet-redemption-copy>b{font-size:10px;color:#365541}
+.wallet-redemption-copy>small{font-size:8px;color:#94a197}
+.wallet-redemption-value{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wallet-redemption-value>b{font:800 11px 'DM Sans';color:#b56b35}
+.wallet-redemption-value>small{font-size:8px;font-weight:800}
+.wallet-redemption-value>small.pending{color:#bd862d}
+.wallet-redemption-value>small.approved{color:#238c4b}
+.wallet-redemption-value>small.rejected{color:#bf514b}
