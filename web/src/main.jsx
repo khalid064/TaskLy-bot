@@ -65,15 +65,20 @@ function App() {
   const [withdrawMethod, setWithdrawMethod] = useState("নগদ");
   const [withdrawNumber, setWithdrawNumber] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("55");
-  const mathQuestions = [
-    { q: "35 + 89 = ?", options: ["114", "124", "134", "144"], answer: "124" },
-    { q: "79 − 45 = ?", options: ["34", "30", "35", "44"], answer: "34" },
-    { q: "16 + 27 = ?", options: ["42", "43", "44", "45"], answer: "43" },
-    { q: "90 − 38 = ?", options: ["52", "53", "58", "62"], answer: "52" },
-    { q: "12 + 18 = ?", options: ["28", "29", "30", "31"], answer: "30" }
-  ];
+  const [mathQuestions, setMathQuestions] = useState(createMathQuestions);
   const spinRewards = ["৳0.20", "৳0.10", "৳0.50", "৳0.70", "৳1.00", "৳1.30", "৳2.00"];
   const [selectedMathAnswer, setSelectedMathAnswer] = useState("");
+
+  useEffect(() => {
+    if (!mathFeedback) return;
+    const timer = window.setTimeout(() => {
+      setMathDone(value => value + 1);
+      setMathIndex(value => value + 1);
+      setMathFeedback(null);
+      setSelectedMathAnswer("");
+    }, 1150);
+    return () => window.clearTimeout(timer);
+  }, [mathFeedback]);
 
   useEffect(() => {
     if (active !== "scratch" || scratchResult) return;
@@ -269,11 +274,11 @@ function App() {
         <div className="earning-title"><span className="eyebrow">প্রতিদিন ৫টি সহজ প্রশ্ন</span><h1>🧠 ম্যাথ কুইজ চ্যালেঞ্জ</h1><p>প্রতিটি প্রশ্নে চারটি অপশন থেকে সঠিক উত্তর বেছে নিন।</p></div>
         <div className="quiz-stats"><div><small>প্রতি সঠিক উত্তর</small><b>৳0.20</b></div><div><small>আজকের সম্পন্ন</small><b>{mathDone} / ৫</b></div></div>
         <div className="quiz-progress"><span style={{width:`${mathDone/5*100}%`}}/></div>
-        {mathDone < 5 ? <><div className="question-card"><span>প্রশ্ন #{mathIndex + 1}</span><strong>{mathQuestions[mathIndex].q}</strong></div>
-          {!mathFeedback ? <div className="answer-grid">{mathQuestions[mathIndex].options.map((option,i)=><button key={option} onClick={()=>{const correct=option===mathQuestions[mathIndex].answer;setSelectedMathAnswer(option);setMathFeedback({correct,answer:mathQuestions[mathIndex].answer});if(correct)setMathCorrect(v=>v+1);}}>{option}</button>)}</div>
-          : <div className={`quiz-feedback-panel ${mathFeedback.correct?"correct":"incorrect"}`}><b>{mathFeedback.correct?"✓ সঠিক উত্তর!":"✕ ভুল উত্তর"}</b><span>{mathFeedback.correct?"আপনি ৳0.20 Reward অর্জন করেছেন (Preview)।":`সঠিক উত্তর: ${mathFeedback.answer}`}</span><button onClick={()=>{setMathDone(v=>v+1);setMathIndex(v=>v+1);setMathFeedback(null);setSelectedMathAnswer("");}}>পরের প্রশ্ন <ChevronRight size={15}/></button></div>}
-        </> : <div className="feature-placeholder quiz-complete"><CheckCircle2 size={34}/><b>আজকের ৫টি প্রশ্ন সম্পন্ন!</b><p>সঠিক উত্তর: {mathCorrect} / ৫ · সম্ভাব্য Reward: {money(mathCorrect*0.2)}</p><span>এটি Preview; প্রকৃত Wallet Credit ও দৈনিক সীমার জন্য Backend প্রয়োজন।</span></div>}
-        <p className="prototype-note">কুইজের উত্তর ও স্কোর এই Preview-তে কাজ করে। Wallet-এ প্রকৃত টাকা যোগ হয় না।</p>
+        {mathDone < 5 ? <><div className="question-card"><span>প্রশ্ন #{mathIndex + 1} / ৫</span><strong>{mathQuestions[mathIndex].q}</strong></div>
+          {!mathFeedback ? <div className="answer-grid">{mathQuestions[mathIndex].options.map(option=><button key={option} onClick={()=>{const correct=option===mathQuestions[mathIndex].answer;setSelectedMathAnswer(option);setMathFeedback({correct,answer:mathQuestions[mathIndex].answer});if(correct)setMathCorrect(v=>v+1);}}>{option}</button>)}</div>
+          : <div className={`quiz-feedback-panel ${mathFeedback.correct?"correct":"incorrect"} ${mathFeedback.correct?"quiz-success-pop":"quiz-error-shake"}`}><div className="quiz-feedback-icon">{mathFeedback.correct?"✓":"✕"}</div><b>{mathFeedback.correct?"সঠিক উত্তর!":"ভুল উত্তর!"}</b><span>{mathFeedback.correct?"এই ডেমো কুইজে ৳০.২০ যোগ্যতার স্কোর হিসেবে গণনা হয়েছে।":`সঠিক উত্তর: ${mathFeedback.answer}`}</span><small>পরের প্রশ্ন আসছে…</small></div>}
+        </> : <div className="feature-placeholder quiz-complete"><CheckCircle2 size={34}/><b>আজকের ৫টি প্রশ্ন সম্পন্ন!</b><p>সঠিক উত্তর: {mathCorrect} / ৫ · Demo Score: {money(mathCorrect*0.2)}</p><span>এটি শুধু প্রদর্শনী স্কোর; বাস্তব Wallet-এ টাকা যোগ বা উত্তোলন হয় না।</span><button className="primary-btn" onClick={()=>{setMathQuestions(createMathQuestions());setMathIndex(0);setMathDone(0);setMathCorrect(0);setMathFeedback(null);setSelectedMathAnswer("");}}>নতুন কুইজ খেলুন</button></div>}
+        <p className="prototype-note">প্রশ্নগুলো প্রতিবার এলোমেলোভাবে তৈরি হয়। দেখানো ৳ স্কোরটি Demo-only; এটি উত্তোলনযোগ্য নয় এবং Wallet Credit নয়।</p>
       </section>}
 
       {active === "spin" && <section className="content-page earning-page spin-page">
