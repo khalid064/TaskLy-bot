@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
 
     const channelMembership = await checkChannelMembership(env.BOT_TOKEN, telegramId);
     const wallets = await supabaseRequest(env, `wallets?telegram_id=eq.${encodeURIComponent(telegramId)}&select=available_balance,pending_balance,total_earned,total_withdrawn&limit=1`);
-    const tasks = channelMembership.allJoined
+    const redemptions = await supabaseRequest(env, `withdrawals?telegram_id=eq.${encodeURIComponent(telegramId)}&payment_method=eq.points_redemption&select=id,amount,status,created_at&order=created_at.desc&limit=10`);\n    const tasks = channelMembership.allJoined
       ? await supabaseRequest(env, "tasks?status=eq.active&select=id,title,description,reward&order=created_at.desc&limit=50")
       : [];
     return Response.json({
