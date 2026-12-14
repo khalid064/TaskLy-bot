@@ -132,3 +132,16 @@ button:disabled{cursor:not-allowed}
   .category-icon{width:34px;height:34px}
   .category-title{font-size:9px}
 }
+
+
+/* Math quiz answer feedback motion */
+.quiz-feedback-panel{min-height:150px;justify-content:center;animation:quiz-panel-in .28s ease-out both}
+.quiz-feedback-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:900 27px 'DM Sans';background:#ffffffb8;box-shadow:0 5px 14px #1c43201a}
+.quiz-feedback-panel.correct .quiz-feedback-icon{color:#198344;animation:quiz-success-pop .48s cubic-bezier(.2,.9,.25,1.35) both}
+.quiz-feedback-panel.incorrect .quiz-feedback-icon{color:#bd5145;animation:quiz-error-shake .42s ease both}
+.quiz-feedback-panel>b{font-size:18px}
+.quiz-feedback-panel>small{font-size:9px;opacity:.72;margin-top:3px;animation:quiz-pulse .8s ease-in-out infinite alternate}
+@keyframes quiz-panel-in{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes quiz-success-pop{0%{transform:scale(.45) rotate(-18deg)}65%{transform:scale(1.16) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes quiz-error-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes quiz-pulse{from{opacity:.45}to{opacity:1}}
