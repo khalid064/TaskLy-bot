@@ -187,3 +187,13 @@ button:disabled{cursor:not-allowed}
 .wallet-info-note b{font-size:10px}
 .wallet-info-note p{margin:4px 0 0;color:#708a77;font-size:9px;line-height:1.7}
 @media(max-width:360px){.wallet-stat-card{padding:11px}.wallet-stat-card>b{font-size:17px}.brand-logo{width:42px;height:42px}}
+
+.wallet-redeem-card{margin:14px 0;padding:15px;border:1px solid #dcefe1;border-radius:17px;background:linear-gradient(150deg,#f7fdf8,#fff)}
+.wallet-redeem-label{display:block;margin-top:13px;color:#46624d;font-size:10px;font-weight:800}
+.wallet-redeem-label input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:13px;border:1px solid #dce9df;border-radius:12px;background:#fff;color:#234b31;font:700 14px 'DM Sans';outline:none}
+.wallet-redeem-label input:focus{border-color:#39ad64;box-shadow:0 0 0 3px #39ad6418}
+.wallet-redeem-summary{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding:10px 12px;border-radius:11px;background:#edf8f0;color:#688071;font-size:10px}
+.wallet-redeem-summary b{color:#258348;font:900 13px 'DM Sans'}
+.wallet-redeem-button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:13px;border:0;border-radius:12px;background:linear-gradient(110deg,#28ae60,#168347);color:#fff;font-size:11px;font-weight:900;box-shadow:0 6px 15px #16834425}
+.wallet-redeem-button:disabled{opacity:.55}
+.wallet-redeem-message{margin:10px 2px 0;color:#258348;font-size:10px;line-height:1.6}
