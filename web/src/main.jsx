@@ -33,6 +33,37 @@ const tabs = [
   { id: "profile", label: "প্রোফাইল", icon: LayoutDashboard }
 ];
 
+function createMathQuestions() {
+  const operations = ["+", "−", "×"].sort(() => Math.random() - 0.5);
+  return Array.from({ length: 5 }, (_, index) => {
+    const op = operations[index % operations.length];
+    let a, b, result;
+    if (op === "+") {
+      a = Math.floor(Math.random() * 40) + 10;
+      b = Math.floor(Math.random() * 40) + 10;
+      result = a + b;
+    } else if (op === "−") {
+      a = Math.floor(Math.random() * 40) + 30;
+      b = Math.floor(Math.random() * Math.min(a - 1, 35)) + 1;
+      result = a - b;
+    } else {
+      a = Math.floor(Math.random() * 8) + 2;
+      b = Math.floor(Math.random() * 8) + 2;
+      result = a * b;
+    }
+    const choices = new Set([result]);
+    while (choices.size < 4) {
+      const offset = Math.floor(Math.random() * Math.max(8, Math.min(20, result + 1))) + 1;
+      choices.add(Math.max(0, result + (Math.random() < 0.5 ? -offset : offset)));
+    }
+    return {
+      q: `${a} ${op} ${b} = ?`,
+      answer: String(result),
+      options: [...choices].map(String).sort(() => Math.random() - 0.5)
+    };
+  });
+}
+
 function App() {
   const [active, setActive] = useState("home");
   const [account, setAccount] = useState(null);
